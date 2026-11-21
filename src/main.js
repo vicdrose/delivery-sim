@@ -2,6 +2,16 @@ import { createApp } from 'vue';
 import App from './ui/App.vue';
 import './style.css';
 
+if ('serviceWorker' in navigator) {
+  const hadController = !!navigator.serviceWorker.controller;
+  let reloading = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (reloading || !hadController) return;
+    reloading = true;
+    window.location.reload();
+  });
+}
+
 const container = document.getElementById('scene');
 
 async function boot() {

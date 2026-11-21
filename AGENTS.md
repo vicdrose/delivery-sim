@@ -28,6 +28,10 @@ build them one at a time.
 - GitHub repo `vicdrose/delivery-sim`, branch `master`.
   Pushing to `master` auto-deploys to GitHub Pages
   (`https://vicdrose.github.io/delivery-sim/`) via `.github/workflows/deploy.yml`.
+  Web builds are a PWA: `src/main.js` listens for `controllerchange` and reloads
+  once when a new service worker takes control. The generated `registerSW.js` is
+  only a plain registration, so without that handler an open tab keeps running
+  cached JS from an older deploy (stray wheels can look like an unfixed bug).
 - Desktop/Steam: `electron/main.cjs`, `electron/preload.cjs`,
   `electron/steam.cjs`, `electron-builder.yml`, `scripts/electron-build.cjs`,
   `scripts/steam-build.cjs`, and `steam/`. Commands are

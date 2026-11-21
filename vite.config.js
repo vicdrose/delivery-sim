@@ -9,6 +9,10 @@ if (!isElectron) {
   plugins.push(
     VitePWA({
       registerType: 'autoUpdate',
+      workbox: {
+        skipWaiting: true,
+        clientsClaim: true
+      },
       includeAssets: ['favicon.svg'],
       manifest: {
         name: 'SNACKRUN — Delivery Simulator',
