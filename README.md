@@ -39,7 +39,10 @@ are rebuilt and uploaded deliberately; GitHub Pages pushes do not update Steam.
 ## Title screen and difficulty
 
 The title screen starts as an attract screen: the spinning city stays in the
-background and a blinking **TAP / PRESS TO START** sits at the bottom. Tap it or
+background, the **SNACKRUN** logo sits just above the "drive · dash · deliver ·
+repeat" tagline, which is centered on the top-third line of the screen, and a
+hard-blinking **TAP / PRESS TO START** (one second on, one second off) is centered
+on the bottom-third line. Tap it or
 press any key / gamepad button to open the start menu. That menu holds the level
 picks, **START SHIFT**, **MULTIPLAYER**, and the full controls list.
 

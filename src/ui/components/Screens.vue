@@ -1,13 +1,16 @@
 <template>
   <div v-if="ui.screen === 'title'" data-menu-root class="overlay title-screen" :class="{ 'title-gate': titleStep === 'gate' }" @click="titleStep === 'gate' && openTitleMenu()">
+    <div v-if="titleStep === 'gate'" class="title-gate-hero">
+      <h1 class="game-title">SNACK<span>RUN</span></h1>
+      <p class="tagline">drive · dash · deliver · repeat</p>
+    </div>
+
     <div v-if="titleStep === 'gate'" class="press-start-wrap">
       <button class="press-start" @click.stop="openTitleMenu()">TAP / PRESS TO START</button>
     </div>
 
     <div v-if="titleStep === 'menu' && !ui.multiplayer.panelOpen" class="title-modal" @click.stop>
       <div class="title-inner title-modal-card">
-        <h1 class="game-title modal-title">SNACK<span>RUN</span></h1>
-        <p class="tagline">drive · dash · deliver · repeat</p>
         <p class="title-modal-label">SELECT LEVEL</p>
         <div class="level-picker">
           <button
@@ -395,6 +398,7 @@ function menuElements() {
 }
 
 function applyMenuFocus() {
+  if (ui.screen === 'title' && titleStep.value === 'gate') return;
   const els = menuElements();
   if (!els.length) return;
   focusIndex.value = Math.max(0, Math.min(focusIndex.value, els.length - 1));

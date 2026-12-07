@@ -61,6 +61,9 @@ Start-Process cmd.exe /c "npx vite --host 127.0.0.1 --port 5173 --strictPort"
 3. **Keep the current play untouched.** The player loves the game as it is right
    now. Changes must not regress existing feel. No major rewrites without asking.
 4. Always end with a green build.
+5. **Always deploy.** After a green build, commit and push to `master`
+   immediately; do not wait to be asked. Pushing to `master` auto-deploys
+   GitHub Pages.
 
 ## Codebase map
 
@@ -143,11 +146,15 @@ Full architecture in `README.md` (`src/` tree). Key files:
 
 Current behavior worth remembering (all landed and stable):
 
-- **Title flow** = the first screen is an attract screen: only the spinning city
-  backdrop and a blinking **TAP / PRESS TO START** at the bottom. Tapping / pressing
+- **Title flow** = the first screen is an attract screen: the spinning city
+  backdrop, the **SNACKRUN** logo sitting just above the "drive · dash · deliver ·
+  repeat" tagline, which is centered on the top third line of the screen (same
+  tight 8px gap), and a hard-blinking **TAP / PRESS TO START** centered on the
+  bottom third line (one second on, one second off, no fade). Tapping / pressing
   any key opens a modal with the three level picks, **START SHIFT**, **MULTIPLAYER**
   and the controls list; multiplayer has its own modal in place of that menu. Back
-  returns to the attract screen. **START SHIFT** opens a final difficulty modal
+  returns to the attract screen. The attract prompt never takes the red
+  `.menu-focus` outline. **START SHIFT** opens a final difficulty modal
   before `ui:start`: **CASUAL** or **NORMAL**, persisted in `snackrun_difficulty`.
   Casual hides the gear / vehicle-health meter (`FuelGauge.vue`), disables driving
   wear, collision damage, breakdowns and smoke (`Vehicle.maintenanceEnabled =
