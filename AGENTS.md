@@ -153,8 +153,9 @@ Current behavior worth remembering (all landed and stable):
   bottom third line (one second on, one second off, no fade). Tapping / pressing
   any key opens a modal with the three level picks, **START SHIFT**, **MULTIPLAYER**
   and the controls list; multiplayer has its own modal in place of that menu. Back
-  returns to the attract screen. The attract prompt never takes the red
-  `.menu-focus` outline. **START SHIFT** opens a final difficulty modal
+  returns to the attract screen. The attract prompt's letters are stroked in red
+  but the button itself never takes the red `.menu-focus` box outline. **START
+  SHIFT** opens a final difficulty modal
   before `ui:start`: **CASUAL** or **NORMAL**, persisted in `snackrun_difficulty`.
   Casual hides the gear / vehicle-health meter (`FuelGauge.vue`), disables driving
   wear, collision damage, breakdowns and smoke (`Vehicle.maintenanceEnabled =

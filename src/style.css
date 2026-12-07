@@ -1559,6 +1559,8 @@ body {
   font-weight: 900;
   letter-spacing: 0.22em;
   text-transform: uppercase;
+  -webkit-text-stroke: 3px var(--accent);
+  paint-order: stroke fill;
   text-shadow: 0 2px 0 rgba(0, 0, 0, 0.55), 0 0 24px rgba(255, 210, 74, 0.35);
   padding: 14px 20px;
   cursor: pointer;
