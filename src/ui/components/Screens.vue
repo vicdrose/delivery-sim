@@ -1,86 +1,111 @@
 <template>
-  <div v-if="ui.screen === 'title'" data-menu-root class="overlay title-screen">
-    <div v-if="!ui.multiplayer.panelOpen" class="title-inner">
-      <h1 class="game-title">SNACK<span>RUN</span></h1>
-      <p class="tagline">drive · dash · deliver · repeat</p>
-      <div class="level-picker">
-        <button
-          v-for="lv in ui.levels"
-          :key="lv.id"
-          class="btn level-chip"
-          :class="{ 'level-active': lv.id === ui.levelId }"
-          :disabled="!lv.unlocked"
-          @click="pickLevel(lv.id)"
-        >
-          <span class="level-code">{{ lv.id }}</span>
-          <span class="level-name">{{ lv.name }}</span>
-        </button>
-      </div>
-      <button class="btn primary big" @click="start">START SHIFT</button>
-      <button class="btn ghost" @click="openMultiplayer">MULTIPLAYER</button>
-      <div class="controls-panel">
-        <div v-for="row in controls" :key="row[0]" class="ctrl-row">
-          <kbd>{{ row[0] }}</kbd><span>{{ row[1] }}</span>
+  <div v-if="ui.screen === 'title'" data-menu-root class="overlay title-screen" :class="{ 'title-gate': titleStep === 'gate' }" @click="titleStep === 'gate' && openTitleMenu()">
+    <div v-if="titleStep === 'gate'" class="press-start-wrap">
+      <button class="press-start" @click.stop="openTitleMenu()">TAP / PRESS TO START</button>
+    </div>
+
+    <div v-if="titleStep === 'menu' && !ui.multiplayer.panelOpen" class="title-modal" @click.stop>
+      <div class="title-inner title-modal-card">
+        <h1 class="game-title modal-title">SNACK<span>RUN</span></h1>
+        <p class="tagline">drive · dash · deliver · repeat</p>
+        <p class="title-modal-label">SELECT LEVEL</p>
+        <div class="level-picker">
+          <button
+            v-for="lv in ui.levels"
+            :key="lv.id"
+            class="btn level-chip"
+            :class="{ 'level-active': lv.id === ui.levelId }"
+            :disabled="!lv.unlocked"
+            @click="pickLevel(lv.id)"
+          >
+            <span class="level-code">{{ lv.id }}</span>
+            <span class="level-name">{{ lv.name }}</span>
+          </button>
         </div>
-        <div v-if="padConnected" class="pad-note">Gamepad: {{ padName || 'detected' }}</div>
+        <button class="btn primary big" @click="start">START SHIFT</button>
+        <button class="btn ghost" @click="openMultiplayer">MULTIPLAYER</button>
+        <div class="controls-panel">
+          <div v-for="row in controls" :key="row[0]" class="ctrl-row">
+            <kbd>{{ row[0] }}</kbd><span>{{ row[1] }}</span>
+          </div>
+          <div v-if="padConnected" class="pad-note">Gamepad: {{ padName || 'detected' }}</div>
+        </div>
+        <button class="btn ghost" @click="closeTitleMenu">BACK</button>
       </div>
     </div>
 
-    <div v-else class="title-inner mp-panel">
-      <h2 class="mp-title">MULTIPLAYER</h2>
-      <p class="mp-sub">Same city. Your own shift. Proximity voice.</p>
+    <div v-else-if="titleStep === 'menu' && ui.multiplayer.panelOpen" class="title-modal" @click.stop>
+      <div class="title-inner mp-panel title-modal-card">
+        <h2 class="mp-title">MULTIPLAYER</h2>
+        <p class="mp-sub">Same city. Your own shift. Proximity voice.</p>
 
-      <div v-if="!ui.multiplayer.inRoom" class="mp-body">
-        <label class="mp-field">
-          <span>DRIVER NAME</span>
-          <input v-model="ui.multiplayer.name" class="mp-input" type="text" maxlength="16" spellcheck="false" autocomplete="off" />
-        </label>
+        <div v-if="!ui.multiplayer.inRoom" class="mp-body">
+          <label class="mp-field">
+            <span>DRIVER NAME</span>
+            <input v-model="ui.multiplayer.name" class="mp-input" type="text" maxlength="16" spellcheck="false" autocomplete="off" />
+          </label>
 
-        <button class="btn primary" :disabled="ui.multiplayer.busy" @click="createRoom">
-          {{ ui.multiplayer.busy ? 'CONNECTING…' : 'CREATE ROOM' }}
-        </button>
-
-        <div class="mp-join-row">
-          <input
-            v-model="ui.multiplayer.joinCode"
-            class="mp-input mp-code"
-            type="text"
-            maxlength="5"
-            placeholder="ROOM CODE"
-            spellcheck="false"
-            autocomplete="off"
-            @keyup.enter="joinRoom"
-          />
-          <button class="btn ghost" :disabled="ui.multiplayer.busy" @click="joinRoom">JOIN</button>
-        </div>
-
-        <label class="mp-field">
-          <span>SERVER</span>
-          <input v-model="ui.multiplayer.serverUrl" class="mp-input mp-server" type="text" spellcheck="false" autocomplete="off" />
-        </label>
-
-        <div class="mp-voice-row">
-          <button class="btn ghost" @click="toggleVoice">VOICE: {{ ui.multiplayer.voiceEnabled ? 'ON' : 'OFF' }}</button>
-          <button v-if="ui.multiplayer.voiceEnabled" class="btn ghost" @click="toggleMic">
-            MIC: {{ ui.multiplayer.micMuted ? 'MUTED' : 'PUSH TO TALK' }}
+          <button class="btn primary" :disabled="ui.multiplayer.busy" @click="createRoom">
+            {{ ui.multiplayer.busy ? 'CONNECTING…' : 'CREATE ROOM' }}
           </button>
+
+          <div class="mp-join-row">
+            <input
+              v-model="ui.multiplayer.joinCode"
+              class="mp-input mp-code"
+              type="text"
+              maxlength="5"
+              placeholder="ROOM CODE"
+              spellcheck="false"
+              autocomplete="off"
+              @keyup.enter="joinRoom"
+            />
+            <button class="btn ghost" :disabled="ui.multiplayer.busy" @click="joinRoom">JOIN</button>
+          </div>
+
+          <label class="mp-field">
+            <span>SERVER</span>
+            <input v-model="ui.multiplayer.serverUrl" class="mp-input mp-server" type="text" spellcheck="false" autocomplete="off" />
+          </label>
+
+          <div class="mp-voice-row">
+            <button class="btn ghost" @click="toggleVoice">VOICE: {{ ui.multiplayer.voiceEnabled ? 'ON' : 'OFF' }}</button>
+            <button v-if="ui.multiplayer.voiceEnabled" class="btn ghost" @click="toggleMic">
+              MIC: {{ ui.multiplayer.micMuted ? 'MUTED' : 'PUSH TO TALK' }}
+            </button>
+          </div>
+
+          <p v-if="ui.multiplayer.message" class="mp-note">{{ ui.multiplayer.message }}</p>
+          <p v-if="ui.multiplayer.error" class="mp-error">{{ ui.multiplayer.error }}</p>
+
+          <p class="mp-help">
+            Up to 32 drivers share a city. Hold V or gamepad Select / Back to talk.
+            Voice connects to the 8 closest drivers near you.
+          </p>
         </div>
 
-        <p v-if="ui.multiplayer.message" class="mp-note">{{ ui.multiplayer.message }}</p>
-        <p v-if="ui.multiplayer.error" class="mp-error">{{ ui.multiplayer.error }}</p>
+        <div v-else class="mp-body">
+          <div class="mp-room-code">ROOM {{ ui.multiplayer.roomCode }}</div>
+          <p class="mp-note">Return to the pause menu to manage the room.</p>
+        </div>
 
-        <p class="mp-help">
-          Up to 32 drivers share a city. Hold V or gamepad Select / Back to talk.
-          Voice connects to the 8 closest drivers near you.
-        </p>
+        <button class="btn ghost" @click="closeMultiplayer">BACK</button>
       </div>
+    </div>
 
-      <div v-else class="mp-body">
-        <div class="mp-room-code">ROOM {{ ui.multiplayer.roomCode }}</div>
-        <p class="mp-note">Return to the pause menu to manage the room.</p>
+    <div v-else-if="titleStep === 'difficulty'" class="title-modal" @click.stop>
+      <div class="title-inner title-modal-card difficulty-card">
+        <p class="title-modal-label">SELECT DIFFICULTY</p>
+        <button class="btn primary difficulty-btn" :class="{ 'difficulty-active': ui.difficulty === 'casual' }" @click="confirmDifficulty('casual')">
+          <span class="difficulty-name">CASUAL</span>
+          <span class="difficulty-desc">No vehicle maintenance. Just drive and deliver.</span>
+        </button>
+        <button class="btn ghost difficulty-btn" :class="{ 'difficulty-active': ui.difficulty === 'normal' }" @click="confirmDifficulty('normal')">
+          <span class="difficulty-name">NORMAL</span>
+          <span class="difficulty-desc">Vehicle damage and repairs are on.</span>
+        </button>
+        <button class="btn ghost" @click="titleStep = 'menu'">BACK</button>
       </div>
-
-      <button class="btn ghost" @click="closeMultiplayer">BACK</button>
     </div>
   </div>
 
@@ -338,7 +363,7 @@
 
 <script setup>
 import { computed, ref, watch, onMounted, onUnmounted, nextTick } from 'vue';
-import { ui, toggleTraffic, toggleCameraSnapBack, setMobile, detectMobile, cycleUiScale, uiScaleLabel, toast } from '../store.js';
+import { ui, toggleTraffic, toggleCameraSnapBack, setMobile, detectMobile, cycleUiScale, uiScaleLabel, toast, setDifficulty } from '../store.js';
 import { bus } from '../../core/bus.js';
 import { CONFIG } from '../../config.js';
 
@@ -351,10 +376,11 @@ const autoWrapLabel = computed(
 );
 const detectedMobile = detectMobile();
 const soundCloudDraft = ref(ui.radio.soundcloud.url || '');
+const titleStep = ref('gate');
 
 const menuKey = computed(() =>
   ui.screen === 'title'
-    ? `title:${ui.multiplayer.panelOpen ? 'mp' : 'main'}`
+    ? `title:${titleStep.value}:${ui.multiplayer.panelOpen ? 'mp' : 'main'}`
     : `pause:${ui.paused ? ui.pauseMenu : 'none'}`
 );
 const focusIndex = ref(0);
@@ -413,7 +439,18 @@ function adjustMenuFocus(delta) {
 
 function menuBack() {
   if (ui.screen === 'title') {
-    if (ui.multiplayer.panelOpen) closeMultiplayer();
+    if (titleStep.value === 'difficulty') {
+      titleStep.value = 'menu';
+      return;
+    }
+    if (ui.multiplayer.panelOpen) {
+      closeMultiplayer();
+      return;
+    }
+    if (titleStep.value === 'menu') {
+      titleStep.value = 'gate';
+      return;
+    }
     return;
   }
   if (!ui.paused) return;
@@ -444,6 +481,12 @@ function onMenuFocusIn(e) {
   e.target.classList.add('menu-focus');
 }
 
+function onGateKey(e) {
+  if (ui.screen !== 'title' || titleStep.value !== 'gate') return;
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  openTitleMenu();
+}
+
 watch(menuKey, () => resetMenuFocus());
 
 onMounted(() => {
@@ -456,12 +499,14 @@ onMounted(() => {
     bus.on('ui:menu-back', () => menuBack())
   ];
   document.addEventListener('focusin', onMenuFocusIn);
+  window.addEventListener('keydown', onGateKey);
   resetMenuFocus();
 });
 
 onUnmounted(() => {
   for (const off of menuOff) off();
   document.removeEventListener('focusin', onMenuFocusIn);
+  window.removeEventListener('keydown', onGateKey);
 });
 
 watch(() => ui.pauseMenu, (menu) => {
@@ -476,9 +521,23 @@ watch(() => ui.paused, (v) => {
   if (!v) ui.pauseMenu = 'main';
 });
 
+function openTitleMenu() {
+  titleStep.value = 'menu';
+}
+
+function closeTitleMenu() {
+  titleStep.value = 'gate';
+}
+
 function start() {
+  titleStep.value = 'difficulty';
+}
+
+function confirmDifficulty(mode) {
+  setDifficulty(mode);
   bus.emit('ui:start');
 }
+
 function openMultiplayer() {
   bus.emit('ui:mp-open');
 }

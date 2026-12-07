@@ -1,6 +1,6 @@
 <template>
   <div class="fuel-gauge" :class="{ low: fuelF < 0.25, empty: fuelF <= 0, driving }">
-    <div class="fuel-row" :class="healthRowClass">
+    <div v-if="ui.difficulty !== 'casual'" class="fuel-row" :class="healthRowClass">
       <span class="fuel-emoji">⚙</span>
       <div class="fuel-bar">
         <div class="fuel-fill dmg" :style="{ width: healthPct }"></div>

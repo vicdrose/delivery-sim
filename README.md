@@ -36,6 +36,22 @@ See [`steam/README.md`](steam/README.md) for the Steamworks/SteamCMD upload flow
 [`steam/STORE_COPY.md`](steam/STORE_COPY.md) for store-page copy. Steam updates
 are rebuilt and uploaded deliberately; GitHub Pages pushes do not update Steam.
 
+## Title screen and difficulty
+
+The title screen starts as an attract screen: the spinning city stays in the
+background and a blinking **TAP / PRESS TO START** sits at the bottom. Tap it or
+press any key / gamepad button to open the start menu. That menu holds the level
+picks, **START SHIFT**, **MULTIPLAYER**, and the full controls list.
+
+Pressing **START SHIFT** opens one last difficulty step before the run:
+
+- **CASUAL** — no vehicle maintenance. The gear meter is hidden, driving wear and
+  collision damage are off, the car cannot break down, and pumps only refuel.
+- **NORMAL** — the gear meter, wear, damage, limp mode and paid pump repairs all
+  work as before.
+
+The choice is remembered in `snackrun_difficulty`.
+
 ## Controls
 
 | Input | Action |

@@ -27,6 +27,7 @@ export class Vehicle {
     this.healthMax = profile.healthMax;
     const savedHealth = parseFloat(localStorage.getItem(profile.healthKey));
     this.health = Number.isFinite(savedHealth) ? Math.min(profile.healthMax, Math.max(0, savedHealth)) : profile.healthMax;
+    this.maintenanceEnabled = true;
 
     this.group = new THREE.Group();
     this.tiltNode = new THREE.Group();
@@ -507,7 +508,7 @@ export class Vehicle {
       this._saveFuel();
     }
 
-    if (Math.abs(newFs) > 1 && !this.broken) {
+    if (this.maintenanceEnabled && Math.abs(newFs) > 1 && !this.broken) {
       const speedFrac = Math.min(1, Math.abs(newFs) / this.profile.maxSpeed);
       this.health = Math.max(0, this.health - this.profile.driveWearPerSec * dt * (0.3 + 0.7 * speedFrac));
     }
@@ -527,7 +528,7 @@ export class Vehicle {
     this._wheelAngle += (this.steerSmooth - this._wheelAngle) * (1 - Math.exp(-6 * dt));
     for (const s of this.steerGroups) s.rotation.y = -this._wheelAngle * 0.42;
 
-    const dmg01 = 1 - this.healthFrac;
+    const dmg01 = this.maintenanceEnabled ? (1 - this.healthFrac) : 0;
     const smokeMat = this.smoke.material;
     if (dmg01 > 0.25) {
       smokeMat.opacity = Math.min(0.6, (dmg01 - 0.25) * 0.9) * (0.65 + 0.35 * Math.sin(performance.now() * 0.013));
@@ -578,15 +579,17 @@ export class Vehicle {
   }
 
   get broken() {
-    return this.health <= 0;
+    return this.maintenanceEnabled && this.health <= 0;
   }
 
   get performance() {
+    if (!this.maintenanceEnabled) return 1;
     const f = Math.max(0, Math.min(1, this.healthFrac));
     return this.profile.limpMaxSpeedFrac + (1 - this.profile.limpMaxSpeedFrac) * f;
   }
 
   addDamage(n) {
+    if (!this.maintenanceEnabled) return;
     this.health = Math.max(0, this.health - n);
     localStorage.setItem(this.profile.healthKey, this.health);
   }

@@ -286,7 +286,7 @@ export class DeliveryMode {
                   : 'Refuel — no cash'
               );
             }
-            if (veh.health < veh.healthMax && nearCar) {
+            if (ui.difficulty !== 'casual' && veh.health < veh.healthMax && nearCar) {
               const repair = Math.ceil((veh.healthMax - veh.health) * CONFIG.gas.repairCostPerUnit);
               parts.push(`${this._keyHint('G')}Repair $${repair.toFixed(2)}`);
             }
@@ -295,7 +295,7 @@ export class DeliveryMode {
           action: () => {
             const veh = g.vehicle;
             const carHere = veh.position.distanceTo(pumpPos) <= CONFIG.parking.arriveRadius * 0.9;
-            if (veh.health < veh.healthMax && veh.fuelLevel >= veh.fuelMax && carHere) {
+            if (ui.difficulty !== 'casual' && veh.health < veh.healthMax && veh.fuelLevel >= veh.fuelMax && carHere) {
               this._repairAtStation(poi);
             } else {
               this._refuelAtStation(poi);
@@ -728,7 +728,7 @@ export class DeliveryMode {
         if (s.enterExitPressed && nearVehicle) {
           this._enterVehicle();
         }
-        if (s.repairPressed) {
+        if (ui.difficulty !== 'casual' && s.repairPressed) {
           const pump = this._nearGasPump();
           if (pump) this._repairAtStation(pump);
         }

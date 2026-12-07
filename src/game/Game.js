@@ -155,6 +155,7 @@ export class Game {
 
     this._buildWorld();
     this._buildFleet();
+    this._applyDifficulty();
 
     this.sleep = new SleepSystem(this);
     this.sleepBlur = new SleepBlur(this.renderer);
@@ -250,6 +251,7 @@ export class Game {
     this.fsm.reset();
     this._buildWorld();
     this._buildFleet();
+    this._applyDifficulty();
     this.sleep.onLevelChange();
     this.generator = new DeliveryGenerator(this.city.locations);
 
@@ -388,8 +390,14 @@ export class Game {
     ui.minimapStatic = buildMinimapStatic(this.city.minimapData);
   }
 
+  _applyDifficulty() {
+    const on = ui.difficulty !== 'casual';
+    for (const v of Object.values(this.vehicles)) v.maintenanceEnabled = on;
+  }
+
   async beginRun() {
     this._ensureAudio();
+    this._applyDifficulty();
     if (!this.currentMode) {
       this.registerModes();
       this.setMode('delivery');

@@ -3,6 +3,7 @@ import { loadName, loadServerUrl, loadVoiceEnabled, loadMicMuted } from '../net/
 
 let toastId = 1;
 const CAMERA_SNAP_KEY = 'snackrun_camera_snap_back';
+const DIFFICULTY_KEY = 'snackrun_difficulty';
 
 function loadCameraSnapBack() {
   try {
@@ -10,6 +11,15 @@ function loadCameraSnapBack() {
     return raw === null ? true : raw !== '0';
   } catch {
     return true;
+  }
+}
+
+function loadDifficulty() {
+  try {
+    const raw = localStorage.getItem(DIFFICULTY_KEY);
+    return raw === 'casual' ? 'casual' : 'normal';
+  } catch {
+    return 'normal';
   }
 }
 
@@ -29,6 +39,8 @@ export const ui = reactive({
   screen: 'title',
   paused: false,
   pauseMenu: 'main',
+  titleStep: 'gate',
+  difficulty: loadDifficulty(),
   muted: false,
   trafficEnabled: JSON.parse(localStorage.getItem('snackrun_traffic') ?? 'true'),
   padConnected: false,
@@ -258,6 +270,15 @@ export function resetCameraSnapBack() {
   ui.cameraSnapBack = true;
   try {
     localStorage.removeItem(CAMERA_SNAP_KEY);
+  } catch {
+    void 0;
+  }
+}
+
+export function setDifficulty(mode) {
+  ui.difficulty = mode === 'casual' ? 'casual' : 'normal';
+  try {
+    localStorage.setItem(DIFFICULTY_KEY, ui.difficulty);
   } catch {
     void 0;
   }

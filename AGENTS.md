@@ -143,6 +143,17 @@ Full architecture in `README.md` (`src/` tree). Key files:
 
 Current behavior worth remembering (all landed and stable):
 
+- **Title flow** = the first screen is an attract screen: only the spinning city
+  backdrop and a blinking **TAP / PRESS TO START** at the bottom. Tapping / pressing
+  any key opens a modal with the three level picks, **START SHIFT**, **MULTIPLAYER**
+  and the controls list; multiplayer has its own modal in place of that menu. Back
+  returns to the attract screen. **START SHIFT** opens a final difficulty modal
+  before `ui:start`: **CASUAL** or **NORMAL**, persisted in `snackrun_difficulty`.
+  Casual hides the gear / vehicle-health meter (`FuelGauge.vue`), disables driving
+  wear, collision damage, breakdowns and smoke (`Vehicle.maintenanceEnabled =
+  false`, applied in `Game._applyDifficulty()` on boot, level change and run start),
+  and removes pump repairs entirely (`DeliveryMode` pump prompt/action and the G
+  shortcut). Normal keeps the existing maintenance loop unchanged.
 - **Shift** = hold B (gamepad) / N (keyboard), or the small **B** touch button
   that is always on screen, for 1.5s to toggle on/off. The touch button works on
   foot and while driving, clearing its held state on pause / screen changes. Game
