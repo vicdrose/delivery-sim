@@ -1,8 +1,10 @@
 <template>
   <div v-if="ui.screen === 'title'" data-menu-root class="overlay title-screen" :class="{ 'title-gate': titleStep === 'gate' }" @click="titleStep === 'gate' && openTitleMenu()">
     <div v-if="titleStep === 'gate'" class="title-gate-hero">
-      <h1 class="game-title">SNACK<span>RUN</span></h1>
-      <p class="tagline">drive · dash · deliver · repeat</p>
+      <div class="title-lockup">
+        <h1 class="game-title">SNACK<span>RUN</span></h1>
+        <p class="tagline">drive · dash · deliver · repeat</p>
+      </div>
     </div>
 
     <div v-if="titleStep === 'gate'" class="press-start-wrap">
